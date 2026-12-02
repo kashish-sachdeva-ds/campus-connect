@@ -62,62 +62,75 @@ export default function Predict() {
 
   return (
     <main className='container'>
-      <h1>Placement Predictor</h1>
-      <p className='muted'>
-        Demo only. The model is trained on made-up data. Never use a model like this
-        to make real decisions about people.
-      </p>
+      <header className='page-header'>
+        <h1>Placement Predictor</h1>
+        <p className='muted'>
+          Demo only. The model is trained on made-up data. Never use a model like this
+          to make real decisions about people.
+        </p>
+      </header>
 
-      <form className='form' onSubmit={handleSubmit}>
-        <label>CGPA (0 to 10)
-          <input
-            type='number'
-            step='0.1'
-            name='cgpa'
-            value={form.cgpa}
-            onChange={handleChange}
-          />
-        </label>
-        <label>Internships (whole number)
-          <input
-            type='number'
-            name='internships'
-            value={form.internships}
-            onChange={handleChange}
-          />
-        </label>
-        <label>Projects (whole number)
-          <input
-            type='number'
-            name='projects'
-            value={form.projects}
-            onChange={handleChange}
-          />
-        </label>
-        <label>Coding score (0 to 100)
-          <input
-            type='number'
-            name='coding_score'
-            value={form.coding_score}
-            onChange={handleChange}
-          />
-        </label>
-        <button type='submit' disabled={loading}>
-          {loading ? 'Predicting...' : 'Predict'}
-        </button>
-      </form>
+      <div className='predict-layout'>
+        <div>
+          <form className='form' onSubmit={handleSubmit}>
+            <label>CGPA (0 to 10)
+              <input
+                type='number'
+                step='0.1'
+                name='cgpa'
+                value={form.cgpa}
+                onChange={handleChange}
+              />
+            </label>
+            <label>Internships (whole number)
+              <input
+                type='number'
+                name='internships'
+                value={form.internships}
+                onChange={handleChange}
+              />
+            </label>
+            <label>Projects (whole number)
+              <input
+                type='number'
+                name='projects'
+                value={form.projects}
+                onChange={handleChange}
+              />
+            </label>
+            <label>Coding score (0 to 100)
+              <input
+                type='number'
+                name='coding_score'
+                value={form.coding_score}
+                onChange={handleChange}
+              />
+            </label>
+            <button type='submit' disabled={loading}>
+              {loading ? 'Predicting...' : 'Predict'}
+            </button>
+          </form>
 
-      {error && <p role='alert' className='error'>{error}</p>}
+          {error && <p role='alert' className='error'>{error}</p>}
+        </div>
 
-      {result && (
-        <article className='card result'>
-          <h2>{percent}% chance: {result.label}</h2>
-          <div className='bar'>
-            <div className='bar-fill' style={{ width: `${percent}%` }} />
+        {result ? (
+          <article className='card result'>
+            <div>
+              <span className='badge'>{result.label}</span>
+              <p className='result-score' style={{ marginTop: '12px' }}>{percent}% chance</p>
+              <div className='bar'>
+                <div className='bar-fill' style={{ width: `${percent}%` }} />
+              </div>
+            </div>
+            <p className='muted'>Answered by model {result.model_version}</p>
+          </article>
+        ) : (
+          <div className='empty-state'>
+            Enter student metrics on the left and click <strong>Predict</strong> to estimate placement probability.
           </div>
-          <p className='muted'>Answered by model {result.model_version}</p>
-        </article>
-      )}
+        )}
+      </div>
     </main>
   );
 }

@@ -76,8 +76,10 @@ export default function Home() {
 
   return (
     <main className='container'>
-      <h1>CampusConnect</h1>
-      <p className='muted'>Discover and RSVP to campus events</p>
+      <header className='page-header'>
+        <h1>Campus Events</h1>
+        <p className='muted'>Discover upcoming club events and reserve your seat</p>
+      </header>
 
       <section className='stats'>
         <StatCard label='Total events' value={events.length} />
@@ -88,12 +90,12 @@ export default function Home() {
       <section className='controls'>
         <input
           type='text'
-          placeholder='Search events...'
+          placeholder='Search events by title...'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label='Search events'
         />
-        <div>
+        <div className='chips'>
           {categories.map((c) => (
             <button
               key={c}
@@ -107,7 +109,7 @@ export default function Home() {
       </section>
 
       {filtered.length === 0 ? (
-        <p>No events found.</p>
+        <div className='empty-state'>No events match your search or selected category.</div>
       ) : (
         <section className='grid'>
           {filtered.map((e) => (

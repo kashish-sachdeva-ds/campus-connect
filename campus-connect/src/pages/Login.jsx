@@ -25,18 +25,23 @@ export default function Login() {
 
     return (
         <main className='container'>
-            <h1>Login</h1>
-            <form className='form' onSubmit={handleSubmit}>
-                <label>Email
-                    <input type='email' value={email} onChange={(e) => setEmail(e.target.value)} />
-                </label>
-                <label>Password
-                    <input type='password' value={password} onChange={(e) => setPassword(e.target.value)} />
-                </label>
-                {error && <p role='alert' className='error'>{error}</p>}
-                <button type='submit' disabled={saving}>{saving ? 'Logging in...' : 'Login'}</button>
-                <p>New here? <Link to='/register'>Create an account</Link></p>
-            </form>
+            <div className='form-shell'>
+                <header className='page-header'>
+                    <h1>Login</h1>
+                    <p className='muted'>Sign in to RSVP and manage your events</p>
+                </header>
+                <form className='form' onSubmit={handleSubmit}>
+                    <label>Email
+                        <input type='email' value={email} onChange={(e) => setEmail(e.target.value)} />
+                    </label>
+                    <label>Password
+                        <input type='password' value={password} onChange={(e) => setPassword(e.target.value)} />
+                    </label>
+                    {error && <p role='alert' className='error'>{error}</p>}
+                    <button type='submit' disabled={saving}>{saving ? 'Logging in...' : 'Login'}</button>
+                    <p className='form-footer'>New here? <Link to='/register'>Create an account</Link></p>
+                </form>
+            </div>
         </main>
     );
 }

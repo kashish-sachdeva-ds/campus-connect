@@ -43,15 +43,37 @@ export default function EventDetails() {
   if (loading) return <main className='container'><p>Loading...</p></main>;
   if (error) return <main className='container'><p role='alert' className='error'>{error}</p></main>;
 
+  const occupancy = event ? Math.min(100, Math.round((event.registered / event.seats) * 100)) : 0;
+
   return (
     <main className='container'>
       <Link to='/' className='back-link'>← Back to events</Link>
       <article className='card details'>
-        <span className='badge'>{event.category}</span>
-        <h1>{event.title}</h1>
-        <p className='muted'>Organised by {event.club}</p>
-        <p>Date: {event.date}</p>
-        <p>Seats: {event.registered} of {event.seats} taken</p>
+        <div>
+          <span className='badge'>{event.category}</span>
+          <h1 style={{ marginTop: '12px' }}>{event.title}</h1>
+          <p className='muted'>Organised by {event.club}</p>
+        </div>
+
+        <div className='details-grid'>
+          <div>
+            <span className='detail-label'>Date</span>
+            <span className='detail-value'>{event.date}</span>
+          </div>
+          <div>
+            <span className='detail-label'>Registered</span>
+            <span className='detail-value'>{event.registered} / {event.seats}</span>
+          </div>
+          <div>
+            <span className='detail-label'>Seats Left</span>
+            <span className='detail-value'>{Math.max(0, event.seats - event.registered)}</span>
+          </div>
+        </div>
+
+        <div className='bar' style={{ marginBottom: 0 }}>
+          <div className='bar-fill' style={{ width: `${occupancy}%` }} />
+        </div>
+
         {user && user.role === 'admin' && (
           <button onClick={handleDelete} className='btn-danger'>Delete event</button>
         )}

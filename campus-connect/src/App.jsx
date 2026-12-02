@@ -19,21 +19,24 @@ export default function App() {
       <header className='nav'>
         <nav className='nav-inner'>
           <NavLink to='/' end className='brand'>CampusConnect</NavLink>
-          <NavLink to='/' end>Events</NavLink>
-          <NavLink to='/predict'>Placement Predictor</NavLink>
-          {user && user.role === 'admin' && <NavLink to='/create'>Create Event</NavLink>}
-          <span className='spacer' />
-          {user ? (
-            <>
-              <span className='nav-user'>{user.name} ({user.role})</span>
-              <button className='link-button' onClick={logout}>Logout</button>
-            </>
-          ) : (
-            <>
-              <NavLink to='/login'>Login</NavLink>
-              <NavLink to='/register'>Register</NavLink>
-            </>
-          )}
+          <div className='nav-links'>
+            <NavLink to='/' end>Events</NavLink>
+            <NavLink to='/predict'>Placement Predictor</NavLink>
+            {user && user.role === 'admin' && <NavLink to='/create'>Create Event</NavLink>}
+          </div>
+          <div className='nav-actions'>
+            {user ? (
+              <>
+                <span className='nav-user'>{user.name} ({user.role})</span>
+                <button className='link-button' onClick={logout}>Logout</button>
+              </>
+            ) : (
+              <>
+                <NavLink to='/login'>Login</NavLink>
+                <NavLink to='/register'>Register</NavLink>
+              </>
+            )}
+          </div>
         </nav>
       </header>
       <Suspense fallback={<main className='container'><p className='muted'>Loading page...</p></main>}>

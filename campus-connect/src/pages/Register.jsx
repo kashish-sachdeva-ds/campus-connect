@@ -26,21 +26,26 @@ export default function Register() {
 
     return (
         <main className='container'>
-            <h1>Create account</h1>
-            <form className='form' onSubmit={handleSubmit}>
-                <label>Name
-                    <input value={name} onChange={(e) => setName(e.target.value)} />
-                </label>
-                <label>Email
-                    <input type='email' value={email} onChange={(e) => setEmail(e.target.value)} />
-                </label>
-                <label>Password (at least 8 characters)
-                    <input type='password' value={password} onChange={(e) => setPassword(e.target.value)} />
-                </label>
-                {error && <p role='alert' className='error'>{error}</p>}
-                <button type='submit' disabled={saving}>{saving ? 'Creating...' : 'Register'}</button>
-                <p>Already have an account? <Link to='/login'>Login</Link></p>
-            </form>
+            <div className='form-shell'>
+                <header className='page-header'>
+                    <h1>Create account</h1>
+                    <p className='muted'>Join CampusConnect to reserve seats for events</p>
+                </header>
+                <form className='form' onSubmit={handleSubmit}>
+                    <label>Name
+                        <input value={name} onChange={(e) => setName(e.target.value)} />
+                    </label>
+                    <label>Email
+                        <input type='email' value={email} onChange={(e) => setEmail(e.target.value)} />
+                    </label>
+                    <label>Password (at least 8 characters)
+                        <input type='password' value={password} onChange={(e) => setPassword(e.target.value)} />
+                    </label>
+                    {error && <p role='alert' className='error'>{error}</p>}
+                    <button type='submit' disabled={saving}>{saving ? 'Creating...' : 'Register'}</button>
+                    <p className='form-footer'>Already have an account? <Link to='/login'>Login</Link></p>
+                </form>
+            </div>
         </main>
     );
 }
