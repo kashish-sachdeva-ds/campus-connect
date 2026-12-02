@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: campus_connect
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./campus-connect-api/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./campus-connect-api/db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d campus_connect']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - '6379:6379'
+
+  api:
+    build: ./campus-connect-api
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/campus_connect
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me}
+      PORT: 3001
+    ports:
+      - '3002:3001'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ml:
+    build: ./ml-service
+    environment:
+      MODEL_VERSION: ${MODEL_VERSION:-v1}
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+    ports:
+      - '8000:8000'
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/health')
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    build:
+      context: ./campus-connect
+      args:
+        VITE_API_URL: http://localhost:3002
+        VITE_ML_URL: http://localhost:8000
+    ports:
+      - '8080:80'
+    depends_on:
+      - api
+      - ml
+
+volumes:
+  db_data:

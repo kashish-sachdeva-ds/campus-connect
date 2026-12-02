@@ -1,0 +1,28 @@
+# Dependencies & virtual environments
+node_modules/
+.venv/
+**/.venv/
+
+# Environment & secrets
+.env
+**/.env
+!.env.example
+
+# Build outputs & generated ML artifacts
+dist/
+**/dist/
+**/models/
+**/predictions.jsonl
+
+# Python & test caches
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+**/.pytest_cache/
+coverage/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
