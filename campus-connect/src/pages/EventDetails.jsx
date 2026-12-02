@@ -45,7 +45,7 @@ export default function EventDetails() {
 
   return (
     <main className='container'>
-      <Link to='/'>← Back to events</Link>
+      <Link to='/' className='back-link'>← Back to events</Link>
       <article className='card details'>
         <span className='badge'>{event.category}</span>
         <h1>{event.title}</h1>
@@ -53,7 +53,7 @@ export default function EventDetails() {
         <p>Date: {event.date}</p>
         <p>Seats: {event.registered} of {event.seats} taken</p>
         {user && user.role === 'admin' && (
-          <button onClick={handleDelete}>Delete event</button>
+          <button onClick={handleDelete} className='btn-danger'>Delete event</button>
         )}
       </article>
     </main>

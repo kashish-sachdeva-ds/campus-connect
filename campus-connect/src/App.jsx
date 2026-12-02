@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route, NavLink } from 'react-router-dom';
 import Home from './pages/Home';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './useAuth';
@@ -16,24 +16,27 @@ export default function App() {
 
   return (
     <>
-      <nav className='nav'>
-        <Link to='/'>Home</Link>
-        <Link to='/predict'>Placement Predictor</Link>
-        {user && user.role === 'admin' && <Link to='/create'>Create Event</Link>}
-        <span className='spacer' />
-        {user ? (
-          <>
-            <span>Hi, {user.name} ({user.role})</span>
-            <button className='link-button' onClick={logout}>Logout</button>
-          </>
-        ) : (
-          <>
-            <Link to='/login'>Login</Link>
-            <Link to='/register'>Register</Link>
-          </>
-        )}
-      </nav>
-      <Suspense fallback={<main className='container'><p>Loading page...</p></main>}>
+      <header className='nav'>
+        <nav className='nav-inner'>
+          <NavLink to='/' end className='brand'>CampusConnect</NavLink>
+          <NavLink to='/' end>Events</NavLink>
+          <NavLink to='/predict'>Placement Predictor</NavLink>
+          {user && user.role === 'admin' && <NavLink to='/create'>Create Event</NavLink>}
+          <span className='spacer' />
+          {user ? (
+            <>
+              <span className='nav-user'>{user.name} ({user.role})</span>
+              <button className='link-button' onClick={logout}>Logout</button>
+            </>
+          ) : (
+            <>
+              <NavLink to='/login'>Login</NavLink>
+              <NavLink to='/register'>Register</NavLink>
+            </>
+          )}
+        </nav>
+      </header>
+      <Suspense fallback={<main className='container'><p className='muted'>Loading page...</p></main>}>
         <Routes>
           <Route path='/' element={<Home />} />
           <Route path='/events/:id' element={<EventDetails />} />
