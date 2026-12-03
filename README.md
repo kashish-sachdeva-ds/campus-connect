@@ -1,16 +1,32 @@
 # CampusConnect
 
-Full-stack campus event management and placement prediction platform built with React, Express, PostgreSQL, Redis, FastAPI, and Docker.
+Full-stack campus event management and placement prediction platform built with **React (Vite)**, **Express 5**, **PostgreSQL**, **FastAPI + scikit-learn**, and **Docker**.
+
+**Live App:** [https://campusconnect-swart-zeta.vercel.app/](https://campusconnect-swart-zeta.vercel.app/)
+
+---
 
 ## Architecture
 
-| Service | Tech | Folder | Default Port |
-| --- | --- | --- | --- |
-| Frontend (`web`) | React + Vite + Nginx | `campus-connect/` | `5173` (dev) / `8080` (Docker) |
-| Backend (`api`) | Node.js + Express + PostgreSQL | `campus-connect-api/` | `3001` (dev) / `3002` (Docker) |
-| ML Service (`ml`) | Python + FastAPI + scikit-learn | `ml-service/` | `8000` |
-| Database (`db`) | PostgreSQL 17 | — | `5432` |
-| Cache (`redis`) | Redis 7 | — | `6379` |
+| Component | Stack | Folder | Local / Docker Port | Production Host |
+| --- | --- | --- | --- | --- |
+| **Frontend (`web`)** | React 19 + Vite + Nginx | `campus-connect/` | `5173` / `8080` | Vercel (Static SPA) |
+| **Backend (`api`)** | Node.js + Express 5 + `pg` | `campus-connect-api/` | `3001` / `3002` | Render (Node Web Service) |
+| **ML Service (`ml`)** | Python 3.12 + FastAPI + scikit-learn | `ml-service/` | `8000` | Render (Docker Web Service) |
+| **Database (`db`)** | PostgreSQL | `campus-connect-api/db/` | `5432` | Render PostgreSQL |
+| **Cache (`redis`)** | Redis 7 *(Compose)* | — | `6379` | — |
+
+---
+
+## Features
+
+- **Authentication & RBAC:** JWT login/registration (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`), rate-limited login, and `student` / `admin` role enforcement.
+- **Events & RSVPs:** Browse, search (`?q=`), filter by category (`?category=`), RSVP / cancel RSVP with seat-limit checks, and admin event creation/deletion.
+- **API Performance & Health:** Optional server-side pagination (`?page=&limit=` with `X-Total-Count`), 30s in-memory TTL cache (`X-Cache: HIT/MISS`), and DB-backed `GET /health`.
+- **ML Placement Predictor (`/predict`):** FastAPI service serving versioned models (`v1` Logistic Regression, `v2` Random Forest) trained during Docker build, Pydantic validation (`422`), batch scoring (`POST /predict/batch`), JSONL prediction logging, shadow mode, and PSI drift monitoring. *(Toy synthetic dataset — for educational demo use only.)*
+- **Frontend SPA:** Route-level lazy loading (`React.lazy` + `Suspense`) and Vercel SPA rewrites (`campus-connect/vercel.json`).
+
+---
 
 ## Quick Start (Docker Compose)
 
@@ -18,12 +34,13 @@ Full-stack campus event management and placement prediction platform built with 
 docker compose up --build
 ```
 
-- Frontend: `http://localhost:8080`
-- Placement Predictor page: `http://localhost:8080/predict`
-- Backend API health: `http://localhost:3002/health`
-- ML Service Swagger docs: `http://localhost:8000/docs`
+- **Frontend:** `http://localhost:8080` (`http://localhost:8080/predict`)
+- **Backend API:** `http://localhost:3002/health`
+- **ML Service Docs:** `http://localhost:8000/docs`
 
-## Local Development
+---
+
+## Local Development & Testing
 
 ### 1. Backend (`campus-connect-api`)
 ```bash
@@ -31,19 +48,19 @@ cd campus-connect-api
 npm install
 npm run db:setup
 npm run db:seed
-npm run dev
-npm test
+npm run dev       # Express server on http://localhost:3001
+npm test          # Vitest unit + Supertest integration suite (31 tests)
 ```
 
 ### 2. ML Service (`ml-service`)
 ```bash
-# From the root folder (where .venv is located)
+# Activate the root virtual environment first:
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # macOS/Linux:        source .venv/bin/activate
 cd ml-service
 pip install -r requirements-dev.txt
 python train.py
-pytest
+pytest -v         # API contract, validation, batch, logging & quality-gate tests (13 tests)
 uvicorn main:app --reload --port 8000
 ```
 
@@ -51,13 +68,33 @@ uvicorn main:app --reload --port 8000
 ```bash
 cd campus-connect
 npm install
-npm run dev
-npm run lint
-npm run build
+npm run dev       # Vite dev server on http://localhost:5173
+npm run lint      # ESLint check
+npm run build     # Production build in dist/
 ```
 
-## Environment Variables
+---
 
-- **Backend:** `DATABASE_URL`, `JWT_SECRET`, `PORT`
-- **ML Service:** `MODEL_VERSION` (`v1` or `v2`), `SHADOW_VERSION`, `PREDICTION_LOG`, `CORS_ORIGINS`
-- **Frontend (build-time):** `VITE_API_URL`, `VITE_ML_URL`
+## Production Deployment Summary (Render + Vercel)
+
+Services are deployed in dependency order (**Database → API → ML → Frontend → CORS**):
+
+1. **PostgreSQL (`campus-connect-db` on Render):** Initialize schema and seed data remotely using the External Database URL with SSL enabled:
+   ```powershell
+   cd campus-connect-api
+   $env:DATABASE_URL="YOUR_EXTERNAL_DATABASE_URL"
+   $env:DATABASE_SSL="true"
+   node db/run.js db/schema.sql
+   node db/run.js db/seed.sql
+   ```
+2. **Backend API (Render Node Web Service, Root Directory: `campus-connect-api`):**
+   - Build: `npm ci --omit=dev` | Start: `npm start`
+   - Env: `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`
+3. **ML Service (Render Docker Web Service, Root Directory: `ml-service`):**
+   - Uses `ml-service/Dockerfile` (installs dependencies and runs `python train.py` at build time)
+   - Env: `PORT=8000`, `MODEL_VERSION=v1`, `PREDICTION_LOG=/tmp/predictions.jsonl`, `CORS_ORIGINS=https://campusconnect-swart-zeta.vercel.app`
+4. **Frontend (Vercel Vite Project, Root Directory: `campus-connect`):**
+   - Build-time Env: `VITE_API_URL` and `VITE_ML_URL` pointing to the Render services
+   - SPA routing handled by `campus-connect/vercel.json`
+
+*(Note: Render free-tier web services sleep after 15 minutes of inactivity; the first API/ML request after idle may take ~30–50 seconds to wake up.)*
