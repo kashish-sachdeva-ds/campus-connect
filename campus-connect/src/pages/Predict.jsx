@@ -19,6 +19,7 @@ export default function Predict() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -33,6 +34,7 @@ export default function Predict() {
       return;
     }
     setLoading(true);
+    const slowTimer = setTimeout(() => setSlow(true), 4000);
     try {
       const res = await fetch(`${ML_URL}/predict`, {
         method: 'POST',
@@ -54,6 +56,8 @@ export default function Predict() {
           : err.message
       );
     } finally {
+      clearTimeout(slowTimer);
+      setSlow(false);
       setLoading(false);
     }
   }
@@ -111,6 +115,11 @@ export default function Predict() {
             </button>
           </form>
 
+          {loading && slow && (
+            <p className='muted'>
+              Waking up the server (free hosting sleeps when idle). This can take up to a minute...
+            </p>
+          )}
           {error && <p role='alert' className='error'>{error}</p>}
         </div>
 

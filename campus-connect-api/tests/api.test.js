@@ -47,6 +47,12 @@ describe('public routes', () => {
     expect(res.body.message).toMatch(/running/);
   });
 
+  it('GET /healthz reports liveness without touching the database', async () => {
+    const res = await request(app).get('/healthz');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+  });
+
   it('GET /health checks the database', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);

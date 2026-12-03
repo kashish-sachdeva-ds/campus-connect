@@ -42,7 +42,7 @@ python compare_batch.py
 | --- | --- | --- |
 | `MODEL_VERSION` | `v1` | Active model (`v1` or `v2`) |
 | `SHADOW_VERSION` | `""` | Optional shadow model logged without affecting responses |
-| `PREDICTION_LOG` | `predictions.jsonl` | Path for JSONL prediction logs (`/tmp/predictions.jsonl` in Docker) |
+| `PREDICTION_LOG` | `predictions.jsonl` | Path for JSONL prediction logs, or `stdout` for cloud log collectors (`/tmp/predictions.jsonl` in Docker) |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:8080` | Comma-separated allowed frontend origins |
 
 ## Docker

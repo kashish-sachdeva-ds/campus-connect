@@ -12,7 +12,8 @@ REST API for the CampusConnect event and RSVP platform, built with Express 5, Po
 - Role-based authorization (`student` / `admin`)
 - Events CRUD & RSVPs (`GET /events`, `GET /events/:id`, `POST /events`, `PUT /events/:id`, `DELETE /events/:id`, `POST/DELETE /events/:id/rsvp`)
 - Server-side filtering (`?category=&q=`), pagination (`?page=&limit=` with `X-Total-Count`), and 30s TTL caching (`X-Cache`)
-- Database health check at `GET /health`
+- Database readiness check at `GET /health` and lightweight liveness check at `GET /healthz`
+- Production-ready Express config: `trust proxy`, `CORS_ORIGIN` allowlist, JSON request logs in production, fail-fast env check, and `SIGTERM` graceful shutdown
 
 ## Setup & Commands
 

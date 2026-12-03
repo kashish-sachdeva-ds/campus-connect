@@ -22,9 +22,9 @@ Full-stack campus event management and placement prediction platform built with 
 
 - **Authentication & RBAC:** JWT login/registration (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`), rate-limited login, and `student` / `admin` role enforcement.
 - **Events & RSVPs:** Browse, search (`?q=`), filter by category (`?category=`), RSVP / cancel RSVP with seat-limit checks, and admin event creation/deletion.
-- **API Performance & Health:** Optional server-side pagination (`?page=&limit=` with `X-Total-Count`), 30s in-memory TTL cache (`X-Cache: HIT/MISS`), and DB-backed `GET /health`.
-- **ML Placement Predictor (`/predict`):** FastAPI service serving versioned models (`v1` Logistic Regression, `v2` Random Forest) trained during Docker build, Pydantic validation (`422`), batch scoring (`POST /predict/batch`), JSONL prediction logging, shadow mode, and PSI drift monitoring. *(Toy synthetic dataset — for educational demo use only.)*
-- **Frontend SPA:** Route-level lazy loading (`React.lazy` + `Suspense`) and Vercel SPA rewrites (`campus-connect/vercel.json`).
+- **API Performance & Health:** Optional server-side pagination (`?page=&limit=` with `X-Total-Count`), 30s in-memory TTL cache (`X-Cache: HIT/MISS`), lightweight liveness probe (`GET /healthz`), DB-backed readiness check (`GET /health`), `trust proxy`, `CORS_ORIGIN` restriction, JSON request logs in production, fail-fast env validation, and graceful `SIGTERM` shutdown.
+- **ML Placement Predictor (`/predict`):** FastAPI service serving versioned models (`v1` Logistic Regression, `v2` Random Forest) trained during Docker build, Pydantic validation (`422`), batch scoring (`POST /predict/batch`), JSONL/stdout prediction logging (`PREDICTION_LOG=stdout`), shadow mode, and PSI drift monitoring. *(Toy synthetic dataset — for educational demo use only.)*
+- **Frontend SPA:** Route-level lazy loading (`React.lazy` + `Suspense`), cold-start waking-up message after 4 seconds on `/predict`, and SPA rewrites (`campus-connect/vercel.json`).
 
 ---
 
@@ -88,13 +88,17 @@ Services are deployed in dependency order (**Database → API → ML → Fronten
    node db/run.js db/seed.sql
    ```
 2. **Backend API (Render Node Web Service, Root Directory: `campus-connect-api`):**
-   - Build: `npm ci --omit=dev` | Start: `npm start`
-   - Env: `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`
+   - Build: `npm ci --omit=dev` | Start: `npm start` | Health Check Path: `/healthz`
+   - Env: `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`, `CORS_ORIGIN=https://campusconnect-swart-zeta.vercel.app`
 3. **ML Service (Render Docker Web Service, Root Directory: `ml-service`):**
-   - Uses `ml-service/Dockerfile` (installs dependencies and runs `python train.py` at build time)
-   - Env: `PORT=8000`, `MODEL_VERSION=v1`, `PREDICTION_LOG=/tmp/predictions.jsonl`, `CORS_ORIGINS=https://campusconnect-swart-zeta.vercel.app`
+   - Uses `ml-service/Dockerfile` (installs dependencies, trains models at build time, and binds to `$PORT`) | Health Check Path: `/health`
+   - Env: `MODEL_VERSION=v1`, `PREDICTION_LOG=stdout`, `CORS_ORIGINS=https://campusconnect-swart-zeta.vercel.app`
 4. **Frontend (Vercel Vite Project, Root Directory: `campus-connect`):**
    - Build-time Env: `VITE_API_URL` and `VITE_ML_URL` pointing to the Render services
    - SPA routing handled by `campus-connect/vercel.json`
+5. **Smoke Test:**
+   ```bash
+   node smoke-test.mjs https://YOUR-API.onrender.com https://YOUR-ML.onrender.com https://YOUR-WEBSITE.example
+   ```
 
-*(Note: Render free-tier web services sleep after 15 minutes of inactivity; the first API/ML request after idle may take ~30–50 seconds to wake up.)*
+Hosted on free plans: the first load can take up to a minute.

@@ -96,6 +96,19 @@ def test_prediction_is_logged(client):
     assert 'probability' in record
 
 
+def test_prediction_logs_to_stdout_when_enabled(client, monkeypatch, capsys):
+    import main
+
+    monkeypatch.setattr(main, 'LOG_TO_STDOUT', True)
+    res = client.post('/predict', json=GOOD)
+    assert res.status_code == 200
+    captured = capsys.readouterr().out.strip().splitlines()
+    assert len(captured) == 1
+    record = json.loads(captured[0])
+    assert record['inputs']['cgpa'] == GOOD['cgpa']
+    assert 'latency_ms' in record
+
+
 # ---- Quality gate: a worse model must not ship ----
 @pytest.mark.parametrize('version', ['v1', 'v2'])
 def test_saved_model_meets_quality_bar(version):
